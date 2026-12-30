@@ -1,108 +1,136 @@
-function ribbonPoint(u, v, radius, width, twists, phase) {
-  const half = twists * 0.5;
-  const twist = u * half + phase;
-  const radial = radius + width * v * Math.cos(twist);
-  return {
-    x: radial * Math.cos(u),
-    y: width * v * Math.sin(twist),
-    z: radial * Math.sin(u),
-  };
+import * as THREE from "three";
+
+function torusPoint(u, v, major, minor) {
+  const ring = major + minor * Math.cos(v);
+  return new THREE.Vector3(
+    ring * Math.cos(u),
+    minor * Math.sin(v),
+    ring * Math.sin(u),
+  );
 }
 
-function rotate(point, ax, ay) {
-  const cosy = Math.cos(ay);
-  const siny = Math.sin(ay);
-  const x1 = point.x * cosy - point.z * siny;
-  const z1 = point.x * siny + point.z * cosy;
-  const cosx = Math.cos(ax);
-  const sinx = Math.sin(ax);
-  return {
-    x: x1,
-    y: point.y * cosx - z1 * sinx,
-    z: point.y * sinx + z1 * cosx,
-  };
-}
-
-function project(point, scale, cx, cy) {
-  const depth = 3.6;
-  const f = depth / (depth + point.z);
-  return {
-    x: cx + point.x * scale * f,
-    y: cy + point.y * scale * f,
-  };
+function buildHelixFamily(count, samples, major, minor, turns, phase) {
+  const positions = [];
+  for (let i = 0; i < count; i += 1) {
+    const offset = (i / count) * Math.PI * 2;
+    for (let s = 0; s < samples; s += 1) {
+      const u0 = (s / samples) * Math.PI * 2;
+      const u1 = ((s + 1) / samples) * Math.PI * 2;
+      const a = torusPoint(u0, turns * u0 + offset + phase, major, minor);
+      const b = torusPoint(u1, turns * u1 + offset + phase, major, minor);
+      positions.push(a.x, a.y, a.z, b.x, b.y, b.z);
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  return geometry;
 }
 
 export function startMesh(canvas) {
   if (!canvas) return () => {};
 
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return () => {};
-
   const reduceMotion = typeof window.matchMedia === "function"
     && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const coarse = typeof window.matchMedia === "function"
     && window.matchMedia("(pointer: coarse)").matches;
-  const hairlines = coarse ? 48 : 72;
-  const samples = coarse ? 150 : 220;
-  const radius = 1.08;
-  const width = 0.4;
-  const twists = 2;
+
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      canvas,
+      alpha: true,
+      antialias: true,
+      powerPreference: "low-power",
+    });
+  } catch {
+    return () => {};
+  }
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 20);
+  camera.position.set(0.06, 0.3, 6.15);
+
+  const group = new THREE.Group();
+  scene.add(group);
+
+  const major = 0.9;
+  const minor = 0.64;
+  const lines = coarse ? 48 : 78;
+  const samples = coarse ? 88 : 128;
+  const material = new THREE.LineBasicMaterial({
+    transparent: true,
+    depthWrite: false,
+    depthTest: false,
+  });
+
+  let phase = 0.2;
+  let familyA = new THREE.LineSegments(
+    buildHelixFamily(lines, samples, major, minor, 2.15, phase),
+    material,
+  );
+  let familyB = new THREE.LineSegments(
+    buildHelixFamily(lines, samples, major, minor, -2.15, phase * 0.6),
+    material,
+  );
+  group.add(familyA, familyB);
+  group.scale.setScalar(0.9);
 
   let frame = 0;
   let running = true;
-  let time = 0;
-  let spin = 0.35;
-  let tilt = 0.92;
-  let targetTilt = 0.92;
-  let targetSpin = 0.35;
+  let spin = 0.32;
+  let tilt = 0.8;
+  let targetTilt = 0.8;
 
-  function sizeCanvas() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-    const size = Math.min(canvas.clientWidth || 280, 360);
-    canvas.width = Math.round(size * dpr);
-    canvas.height = Math.round(size * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    return size;
+  function applyTheme() {
+    const dark = document.documentElement.getAttribute("data-theme") === "dark";
+    material.color.set(dark ? 0xf2f2f2 : 0x3a3a3a);
+    material.opacity = dark ? 0.18 : 0.16;
+    material.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending;
+    material.needsUpdate = true;
   }
 
-  function strokeStyle() {
-    const dark = document.documentElement.getAttribute("data-theme") === "dark";
-    return dark ? "rgba(236,236,236,0.38)" : "rgba(28,28,28,0.4)";
+  function resize() {
+    const size = Math.min(canvas.clientWidth || 280, 360);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(size, size, false);
+    camera.aspect = 1;
+    camera.updateProjectionMatrix();
+  }
+
+  function rebuild(nextPhase) {
+    group.remove(familyA, familyB);
+    familyA.geometry.dispose();
+    familyB.geometry.dispose();
+    familyA = new THREE.LineSegments(
+      buildHelixFamily(lines, samples, major, minor, 2.15, nextPhase),
+      material,
+    );
+    familyB = new THREE.LineSegments(
+      buildHelixFamily(lines, samples, major, minor, -2.15, nextPhase * 0.6),
+      material,
+    );
+    group.add(familyA, familyB);
   }
 
   function draw() {
-    const size = sizeCanvas();
-    ctx.clearRect(0, 0, size, size);
-    const cx = size / 2;
-    const cy = size / 2;
-    const scale = size * 0.255;
-    const phase = reduceMotion ? 0.35 : Math.sin(time * 0.35) * 0.22;
-    ctx.lineWidth = 0.5;
-    ctx.strokeStyle = strokeStyle();
-    ctx.lineJoin = "round";
-    ctx.lineCap = "round";
-
-    for (let i = 0; i < hairlines; i += 1) {
-      const v = hairlines === 1 ? 0 : (i / (hairlines - 1)) * 2 - 1;
-      ctx.beginPath();
-      for (let j = 0; j <= samples; j += 1) {
-        const u = (j / samples) * Math.PI * 2;
-        const point = rotate(ribbonPoint(u, v, radius, width, twists, phase), tilt, spin);
-        const p = project(point, scale, cx, cy);
-        if (j === 0) ctx.moveTo(p.x, p.y);
-        else ctx.lineTo(p.x, p.y);
-      }
-      ctx.stroke();
-    }
+    group.rotation.x = tilt;
+    group.rotation.y = spin;
+    group.rotation.z = -0.22;
+    renderer.render(scene, camera);
   }
 
   function tick(now) {
     if (!running) return;
-    time = now * 0.001;
     if (!reduceMotion) {
-      spin += (targetSpin - spin) * 0.04;
+      const t = now * 0.001;
+      spin += 0.0031;
       tilt += (targetTilt - tilt) * 0.04;
-      targetSpin += 0.0034;
+      const nextPhase = 0.2 + Math.sin(t * 0.28) * 0.35;
+      if (Math.abs(nextPhase - phase) > 0.012) {
+        phase = nextPhase;
+        rebuild(phase);
+      }
     }
     draw();
     frame = window.requestAnimationFrame(tick);
@@ -111,16 +139,8 @@ export function startMesh(canvas) {
   function onPointer(event) {
     if (reduceMotion) return;
     const rect = canvas.getBoundingClientRect();
-    const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
     const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
-    targetTilt = 0.92 + ny * 0.18;
-    targetSpin += nx * 0.01;
-  }
-
-  function onScroll() {
-    if (reduceMotion) return;
-    const y = Math.min(window.scrollY / 480, 1);
-    targetTilt = 0.92 + y * 0.16;
+    targetTilt = 0.8 + ny * 0.08;
   }
 
   function onVisibility() {
@@ -133,10 +153,18 @@ export function startMesh(canvas) {
     }
   }
 
-  const observer = new MutationObserver(() => draw());
+  applyTheme();
+  resize();
+
+  const observer = new MutationObserver(() => {
+    applyTheme();
+    draw();
+  });
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  window.addEventListener("resize", draw);
-  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", () => {
+    resize();
+    draw();
+  });
   canvas.addEventListener("pointermove", onPointer);
   document.addEventListener("visibilitychange", onVisibility);
 
@@ -147,9 +175,9 @@ export function startMesh(canvas) {
     running = false;
     window.cancelAnimationFrame(frame);
     observer.disconnect();
-    window.removeEventListener("resize", draw);
-    window.removeEventListener("scroll", onScroll);
-    canvas.removeEventListener("pointermove", onPointer);
-    document.removeEventListener("visibilitychange", onVisibility);
+    familyA.geometry.dispose();
+    familyB.geometry.dispose();
+    material.dispose();
+    renderer.dispose();
   };
 }
