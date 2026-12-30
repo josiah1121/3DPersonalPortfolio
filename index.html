@@ -6,7 +6,7 @@
   <title>Josiah Clark — Builder &amp; Developer</title>
   <meta name="description" content="Josiah Clark is a builder and developer in St. Petersburg, Florida. Flagship project: StrikeZone, a baseball app live on the App Store.">
   <meta name="author" content="Josiah Clark">
-  <meta name="theme-color" content="#10211c">
+  <meta name="theme-color" content="#f4f4f2">
   <link rel="canonical" href="https://josiahclark.com/">
 
   <meta property="og:type" content="website">
@@ -26,9 +26,21 @@
 
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/src/styles.css">
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("theme");
+        var theme = stored === "light" || stored === "dark"
+          ? stored
+          : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -51,171 +63,174 @@
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="logo" href="#top">Josiah Clark</a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
-        <span class="nav-toggle-label">Menu</span>
-      </button>
-      <nav id="site-nav" class="site-nav" aria-label="Primary">
+    <div class="header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Josiah Clark</span>
+      </a>
+
+      <nav class="pill-nav" aria-label="Primary">
+        <a href="#top">Home</a>
         <a href="#strikezone">StrikeZone</a>
         <a href="#projects">Projects</a>
         <a href="#contact">Contact</a>
       </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn theme-toggle" type="button" aria-label="Switch color theme">
+          <span class="theme-icon" aria-hidden="true"></span>
+        </button>
+        <a class="icon-btn" href="https://github.com/josiah1121" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.9 1.53 2.36 1.09 2.94.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02A9.56 9.56 0 0 1 12 6.8c.85 0 1.71.11 2.51.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.86v2.76c0 .26.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
+        </a>
+        <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+          <span></span><span></span>
+        </button>
+      </div>
     </div>
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile">
+      <a href="#top">Home</a>
+      <a href="#strikezone">StrikeZone</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+    </nav>
   </header>
 
   <main id="main">
-    <section id="top" class="hero wrap">
-      <p class="eyebrow">St. Petersburg, Florida</p>
-      <h1>Josiah Clark</h1>
-      <p class="hero-role">Builder and developer</p>
-      <p class="hero-lede">
-        I design and ship software — apps, tools, and the sites around them.
-        This page is a working record of that work.
-      </p>
+    <section id="top" class="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <canvas id="mesh" class="hero-mesh" width="320" height="320" aria-hidden="true"></canvas>
+      <h1>Josiah Clark.</h1>
+      <p class="hero-line">Builder and developer in St. Petersburg, Florida.</p>
       <p class="placeholder-note">
         <span class="placeholder-tag">Placeholder</span>
-        Add a short bio: current role, what you want people to reach out about, and anything else you want on the first screen.
+        Short bio and headshot still to add.
       </p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#strikezone">See StrikeZone</a>
-        <a class="btn btn-ghost" href="#projects">Other projects</a>
-      </div>
-      <div class="portrait-slot" aria-label="Headshot placeholder">
-        <span class="placeholder-tag">Placeholder</span>
-        <p>Headshot</p>
+      <div class="chip-row">
+        <a class="chip" href="#strikezone">StrikeZone</a>
+        <a class="chip" href="#projects">Projects</a>
+        <a class="chip" href="https://github.com/josiah1121" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
     </section>
 
-    <section id="strikezone" class="flagship" aria-labelledby="strikezone-title">
-      <div class="wrap flagship-grid">
-        <div class="flagship-copy">
-          <p class="eyebrow eyebrow-light">Flagship project</p>
-          <div class="flagship-brand">
-            <img src="/images/strikezone-icon.png" width="56" height="56" alt="">
-            <h2 id="strikezone-title">StrikeZone</h2>
+    <section id="strikezone" class="section" aria-labelledby="strikezone-title">
+      <div class="wrap">
+        <p class="kicker">Flagship</p>
+        <article class="feature-card">
+          <div class="feature-copy">
+            <div class="feature-brand">
+              <img src="/images/strikezone-icon.png" width="44" height="44" alt="">
+              <h2 id="strikezone-title">StrikeZone</h2>
+            </div>
+            <p class="feature-kicker">Baseball application</p>
+            <p>
+              I built StrikeZone, an iOS app for baseball teams. Coaches and players use it for live pitch-by-pitch scoring, stats, rankings, scouting reports, scheduling, and team messaging. Skipper, the in-app assistant, turns game data into plain-language reads.
+            </p>
+            <div class="chip-row chip-row-start">
+              <span class="chip chip-quiet">Live on the App Store</span>
+              <span class="chip chip-quiet">60+ users</span>
+            </div>
+            <ul class="quiet-list">
+              <li>Live game scoring with play-by-play</li>
+              <li>Stats, spray charts, and rankings</li>
+              <li>Game requests, practice plans, and messaging</li>
+              <li>Skipper AI for scouting and in-game questions</li>
+            </ul>
+            <div class="chip-row chip-row-start">
+              <a class="btn" href="https://strikezonebb.com" target="_blank" rel="noopener noreferrer">strikezonebb.com</a>
+              <a class="btn btn-ghost" href="https://apps.apple.com/us/app/strikezone-pro/id6739788294" target="_blank" rel="noopener noreferrer">App Store</a>
+            </div>
           </div>
-          <p class="flagship-kicker">Baseball application</p>
-          <p>
-            I built StrikeZone, an iOS app for baseball teams. Coaches and players use it for live pitch-by-pitch scoring, stats, rankings, scouting reports, scheduling, and team messaging. Skipper, the in-app assistant, turns game data into plain-language reads.
-          </p>
-          <ul class="flagship-facts">
-            <li>Live on the App Store</li>
-            <li>60+ users</li>
-            <li>Website and iOS app</li>
-          </ul>
-          <ul class="feature-list">
-            <li>Live game scoring with play-by-play</li>
-            <li>Stats, spray charts, and rankings</li>
-            <li>Game requests, practice plans, and messaging</li>
-            <li>Skipper AI for scouting and in-game questions</li>
-          </ul>
-          <div class="hero-actions">
-            <a class="btn btn-sz" href="https://strikezonebb.com" target="_blank" rel="noopener noreferrer">strikezonebb.com</a>
-            <a class="btn btn-sz-ghost" href="https://apps.apple.com/us/app/strikezone-pro/id6739788294" target="_blank" rel="noopener noreferrer">App Store</a>
-          </div>
-        </div>
-        <figure class="flagship-visual">
-          <img src="/images/strikezone-og.png" width="1200" height="630" alt="StrikeZone wordmark with the line Data-Driven Baseball">
-          <figcaption>From the StrikeZone site. <span class="placeholder-tag">Placeholder</span> Add App Store screenshots if you want product UI here.</figcaption>
-        </figure>
+          <figure class="feature-visual">
+            <img src="/images/strikezone-og.png" width="1200" height="630" alt="StrikeZone wordmark with the line Data-Driven Baseball">
+            <figcaption><span class="placeholder-tag">Placeholder</span> App Store screenshots can go here.</figcaption>
+          </figure>
+        </article>
       </div>
     </section>
 
-    <section id="projects" class="projects wrap" aria-labelledby="projects-title">
-      <div class="section-head">
-        <p class="eyebrow">Selected work</p>
+    <section id="projects" class="section" aria-labelledby="projects-title">
+      <div class="wrap">
+        <p class="kicker">Selected work</p>
         <h2 id="projects-title">Projects</h2>
-        <p>Other builds, from Mac and iOS apps to local AI tools and concept sites. Private source stays unlinked.</p>
-      </div>
-
-      <div class="project-grid">
-        <article class="project-card">
-          <p class="project-meta">macOS · SwiftUI</p>
-          <h3>Notch Island</h3>
-          <p>A Dynamic Island for the MacBook notch: AI chat, media controls, notifications, and tools that live in the notch or a floating pill.</p>
-        </article>
-
-        <article class="project-card">
-          <p class="project-meta">Concept site · HTML</p>
-          <h3>KESTREL RR-1</h3>
-          <p>Landing page for an autonomous VTOL interceptor concept, with a mission sequence, software mock, and specification layout.</p>
-        </article>
-
-        <article class="project-card">
-          <p class="project-meta">AI prototype · JavaScript</p>
-          <h3>Aura</h3>
-          <p>A voice-first AI presence with one ongoing conversation, persistent memory, and a canvas that can show cards instead of a chat transcript.</p>
-        </article>
-
-        <article class="project-card">
-          <p class="project-meta">Local agents · Python</p>
-          <h3>Hermes Orchestrator</h3>
-          <p>A self-hosted agent orchestrator: task planning, sandboxed sessions, working memory, and a web UI for watching tool calls.</p>
-        </article>
-
-        <article class="project-card">
-          <p class="project-meta">Web app · Next.js</p>
-          <h3>Design Desk</h3>
-          <p>A design collaboration product in progress, with a permissioned workspace for designers, builders, clients, and trade partners.</p>
-        </article>
-
-        <article class="project-card">
-          <p class="project-meta">Developer tool · Python</p>
-          <h3>Unit Test Generator</h3>
-          <p>An autonomous LLM unit test generator aimed at Swift and Xcode projects, with parsing, generation, and a compile-check loop.</p>
-        </article>
-
-        <article class="project-card">
-          <p class="project-meta">iOS · Unity</p>
-          <h3>Open World</h3>
-          <p>An in-progress third-person open-world iOS game: generated terrain, building, and land claims, built toward a playable phone version.</p>
-        </article>
-
-        <article class="project-card">
-          <p class="project-meta">Web · Three.js</p>
-          <h3>3D Smart Home Manager</h3>
-          <p>A browser floor-plan viewer that draws a measured house layout in 3D, with room labels and orbit controls.</p>
-          <a href="https://github.com/josiah1121/3DsmartHomeManager" target="_blank" rel="noopener noreferrer">View on GitHub</a>
-        </article>
-
-        <article class="project-card">
-          <p class="project-meta">iOS · Swift</p>
-          <h3>BuckWatch</h3>
-          <p>An iOS app with map, weather, and moon data for time in the field.</p>
-          <a href="https://github.com/josiah1121/BuckWatch" target="_blank" rel="noopener noreferrer">View on GitHub</a>
-        </article>
+        <p class="section-lede">Other builds, from Mac and iOS apps to local AI tools and concept sites.</p>
+        <div class="project-grid">
+          <article class="project-card">
+            <p class="project-meta">macOS · SwiftUI</p>
+            <h3>Notch Island</h3>
+            <p>A Dynamic Island for the MacBook notch: AI chat, media controls, notifications, and tools that live in the notch or a floating pill.</p>
+          </article>
+          <article class="project-card">
+            <p class="project-meta">Concept site · HTML</p>
+            <h3>KESTREL RR-1</h3>
+            <p>Landing page for an autonomous VTOL interceptor concept, with a mission sequence, software mock, and specification layout.</p>
+          </article>
+          <article class="project-card">
+            <p class="project-meta">AI prototype · JavaScript</p>
+            <h3>Aura</h3>
+            <p>A voice-first AI presence with one ongoing conversation, persistent memory, and a canvas that can show cards instead of a chat transcript.</p>
+          </article>
+          <article class="project-card">
+            <p class="project-meta">Local agents · Python</p>
+            <h3>Hermes Orchestrator</h3>
+            <p>A self-hosted agent orchestrator: task planning, sandboxed sessions, working memory, and a web UI for watching tool calls.</p>
+          </article>
+          <article class="project-card">
+            <p class="project-meta">Web app · Next.js</p>
+            <h3>Design Desk</h3>
+            <p>A design collaboration product in progress, with a permissioned workspace for designers, builders, clients, and trade partners.</p>
+          </article>
+          <article class="project-card">
+            <p class="project-meta">Developer tool · Python</p>
+            <h3>Unit Test Generator</h3>
+            <p>An autonomous LLM unit test generator aimed at Swift and Xcode projects, with parsing, generation, and a compile-check loop.</p>
+          </article>
+          <article class="project-card">
+            <p class="project-meta">iOS · Unity</p>
+            <h3>Open World</h3>
+            <p>An in-progress third-person open-world iOS game: generated terrain, building, and land claims, built toward a playable phone version.</p>
+          </article>
+          <article class="project-card">
+            <p class="project-meta">Web · Three.js</p>
+            <h3>3D Smart Home Manager</h3>
+            <p>A browser floor-plan viewer that draws a measured house layout in 3D, with room labels and orbit controls.</p>
+            <a href="https://github.com/josiah1121/3DsmartHomeManager" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+          </article>
+          <article class="project-card">
+            <p class="project-meta">iOS · Swift</p>
+            <h3>BuckWatch</h3>
+            <p>An iOS app with map, weather, and moon data for time in the field.</p>
+            <a href="https://github.com/josiah1121/BuckWatch" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+          </article>
+        </div>
       </div>
     </section>
 
-    <section id="contact" class="contact wrap" aria-labelledby="contact-title">
-      <div class="section-head">
-        <p class="eyebrow">Contact</p>
+    <section id="contact" class="section" aria-labelledby="contact-title">
+      <div class="wrap wrap-narrow">
+        <p class="kicker">Contact</p>
         <h2 id="contact-title">Get in touch</h2>
-        <p>GitHub is public. Email and LinkedIn still need your real links.</p>
+        <p class="section-lede">GitHub is public. Email and LinkedIn still need real links.</p>
+        <ul class="contact-list">
+          <li>
+            <span>GitHub</span>
+            <a href="https://github.com/josiah1121" target="_blank" rel="noopener noreferrer">github.com/josiah1121</a>
+          </li>
+          <li>
+            <span>Email</span>
+            <span class="placeholder-value"><span class="placeholder-tag">Placeholder</span> your-email@example.com</span>
+          </li>
+          <li>
+            <span>LinkedIn</span>
+            <span class="placeholder-value"><span class="placeholder-tag">Placeholder</span> linkedin.com/in/your-profile</span>
+          </li>
+        </ul>
       </div>
-      <ul class="contact-list">
-        <li>
-          <span class="contact-label">GitHub</span>
-          <a href="https://github.com/josiah1121" target="_blank" rel="noopener noreferrer">github.com/josiah1121</a>
-        </li>
-        <li>
-          <span class="contact-label">Email</span>
-          <span class="placeholder-value"><span class="placeholder-tag">Placeholder</span> your-email@example.com</span>
-        </li>
-        <li>
-          <span class="contact-label">LinkedIn</span>
-          <span class="placeholder-value"><span class="placeholder-tag">Placeholder</span> linkedin.com/in/your-profile</span>
-        </li>
-      </ul>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <p>Josiah Clark · St. Petersburg, Florida</p>
-      <p><a href="https://github.com/josiah1121" target="_blank" rel="noopener noreferrer">GitHub</a></p>
-    </div>
+    <p>Josiah Clark · St. Petersburg, Florida</p>
   </footer>
 </body>
 </html>

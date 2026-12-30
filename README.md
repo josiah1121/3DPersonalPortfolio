@@ -2,7 +2,7 @@
 
 Personal site for [josiahclark.com](https://josiahclark.com).
 
-This is a static, mobile-first portfolio. It introduces Josiah as a builder and developer, features StrikeZone as the flagship project, and lists other software work plus contact links.
+This is a static, mobile-first portfolio. It introduces Josiah as a builder and developer, features StrikeZone as the flagship project, and lists other software work plus contact links. Light and dark modes follow the system setting, with a toggle in the header.
 
 ## Local development
 
@@ -19,7 +19,7 @@ npm run preview
 
 ## Deploy
 
-GitHub Pages is published by `.github/workflows/ci.yaml` when `main` is updated. The custom domain stays `josiahclark.com` through `public/CNAME`. The workflow builds the Vite site into `dist/` and deploys that artifact. Do not switch Pages back to a branch source without also keeping the `CNAME` file in the published output.
+GitHub Pages is published by `.github/workflows/ci.yaml` when `main` is updated. The custom domain stays `josiahclark.com` through `public/CNAME`. The workflow builds the Vite site into `dist/` and deploys that artifact.
 
 ## Placeholders to fill in
 
@@ -28,4 +28,4 @@ GitHub Pages is published by `.github/workflows/ci.yaml` when `main` is updated.
 - Email
 - LinkedIn URL
 - Optional StrikeZone App Store screenshots
-- Current role / W-2 title, if you want it public
+- Current role, if you want it public

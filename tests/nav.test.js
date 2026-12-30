@@ -14,7 +14,7 @@ describe('mobile navigation', () => {
   it('opens and closes the menu', async () => {
     await import('../src/main.js');
     const toggle = document.querySelector('.nav-toggle');
-    const nav = document.querySelector('#site-nav');
+    const nav = document.querySelector('#mobile-nav');
 
     toggle.click();
     expect(toggle.getAttribute('aria-expanded')).toBe('true');

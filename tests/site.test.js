@@ -15,8 +15,7 @@ describe('published site files', () => {
   });
 
   it('ships local fonts and StrikeZone visuals', () => {
-    expect(fs.existsSync(path.resolve(__dirname, '../public/fonts/fraunces.woff2'))).toBe(true);
-    expect(fs.existsSync(path.resolve(__dirname, '../public/fonts/outfit.woff2'))).toBe(true);
+    expect(fs.existsSync(path.resolve(__dirname, '../public/fonts/inter.woff2'))).toBe(true);
     expect(fs.existsSync(path.resolve(__dirname, '../public/images/strikezone-og.png'))).toBe(true);
     expect(fs.existsSync(path.resolve(__dirname, '../public/images/strikezone-icon.png'))).toBe(true);
   });

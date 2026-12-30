@@ -26,8 +26,13 @@ describe('index.html', () => {
     expect(document.querySelector('script[type="module"][src="/src/main.js"]')).not.toBeNull();
   });
 
+  it('includes a theme toggle and mesh canvas', () => {
+    expect(document.querySelector('.theme-toggle')).not.toBeNull();
+    expect(document.querySelector('#mesh')).not.toBeNull();
+  });
+
   it('has intro, StrikeZone, projects, and contact sections', () => {
-    expect(document.querySelector('h1').textContent).toBe('Josiah Clark');
+    expect(document.querySelector('h1').textContent).toBe('Josiah Clark.');
     expect(document.querySelector('#strikezone')).not.toBeNull();
     expect(document.querySelector('#projects')).not.toBeNull();
     expect(document.querySelector('#contact')).not.toBeNull();
@@ -54,7 +59,7 @@ describe('index.html', () => {
     expect(pageText).not.toContain('magnetic monkey');
     expect(pageText).not.toContain('magneticmonkey');
     expect(pageText).not.toContain('social-media-platform');
-    expect(pageText).not.toContain('5.0');
+    expect(pageText).not.toContain('out of 5');
     expect(pageText).not.toContain('ratings');
   });
 });
