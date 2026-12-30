@@ -1,12 +1,11 @@
-function torusPoint(u, v, R, r) {
-  const cu = Math.cos(u);
-  const su = Math.sin(u);
-  const cv = Math.cos(v);
-  const sv = Math.sin(v);
+function ribbonPoint(u, v, radius, width, twists, phase) {
+  const half = twists * 0.5;
+  const twist = u * half + phase;
+  const radial = radius + width * v * Math.cos(twist);
   return {
-    x: (R + r * cv) * cu,
-    y: r * sv,
-    z: (R + r * cv) * su,
+    x: radial * Math.cos(u),
+    y: width * v * Math.sin(twist),
+    z: radial * Math.sin(u),
   };
 }
 
@@ -25,12 +24,11 @@ function rotate(point, ax, ay) {
 }
 
 function project(point, scale, cx, cy) {
-  const depth = 3.4;
+  const depth = 3.6;
   const f = depth / (depth + point.z);
   return {
     x: cx + point.x * scale * f,
     y: cy + point.y * scale * f,
-    z: point.z,
   };
 }
 
@@ -42,16 +40,24 @@ export function startMesh(canvas) {
 
   const reduceMotion = typeof window.matchMedia === "function"
     && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const R = 1.05;
-  const r = 0.38;
-  const rings = 32;
-  const segments = 64;
+  const coarse = typeof window.matchMedia === "function"
+    && window.matchMedia("(pointer: coarse)").matches;
+  const hairlines = coarse ? 48 : 72;
+  const samples = coarse ? 150 : 220;
+  const radius = 1.08;
+  const width = 0.4;
+  const twists = 2;
+
   let frame = 0;
   let running = true;
-  let angle = 0.4;
+  let time = 0;
+  let spin = 0.35;
+  let tilt = 0.92;
+  let targetTilt = 0.92;
+  let targetSpin = 0.35;
 
   function sizeCanvas() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     const size = Math.min(canvas.clientWidth || 280, 360);
     canvas.width = Math.round(size * dpr);
     canvas.height = Math.round(size * dpr);
@@ -59,9 +65,9 @@ export function startMesh(canvas) {
     return size;
   }
 
-  function strokeColor() {
+  function strokeStyle() {
     const dark = document.documentElement.getAttribute("data-theme") === "dark";
-    return dark ? "rgba(236,236,236,0.72)" : "rgba(28,28,28,0.62)";
+    return dark ? "rgba(236,236,236,0.38)" : "rgba(28,28,28,0.4)";
   }
 
   function draw() {
@@ -69,43 +75,52 @@ export function startMesh(canvas) {
     ctx.clearRect(0, 0, size, size);
     const cx = size / 2;
     const cy = size / 2;
-    const scale = size * 0.28;
-    const ax = 1.05;
-    const ay = angle;
-    ctx.lineWidth = 0.7;
-    ctx.strokeStyle = strokeColor();
+    const scale = size * 0.255;
+    const phase = reduceMotion ? 0.35 : Math.sin(time * 0.35) * 0.22;
+    ctx.lineWidth = 0.5;
+    ctx.strokeStyle = strokeStyle();
     ctx.lineJoin = "round";
+    ctx.lineCap = "round";
 
-    for (let i = 0; i < rings; i += 1) {
-      const u = (i / rings) * Math.PI * 2;
+    for (let i = 0; i < hairlines; i += 1) {
+      const v = hairlines === 1 ? 0 : (i / (hairlines - 1)) * 2 - 1;
       ctx.beginPath();
-      for (let j = 0; j <= segments; j += 1) {
-        const v = (j / segments) * Math.PI * 2;
-        const p = project(rotate(torusPoint(u, v, R, r), ax, ay), scale, cx, cy);
+      for (let j = 0; j <= samples; j += 1) {
+        const u = (j / samples) * Math.PI * 2;
+        const point = rotate(ribbonPoint(u, v, radius, width, twists, phase), tilt, spin);
+        const p = project(point, scale, cx, cy);
         if (j === 0) ctx.moveTo(p.x, p.y);
-        else ctx.lineTo(p.x, p.y);
-      }
-      ctx.stroke();
-    }
-
-    for (let j = 0; j < segments; j += 2) {
-      const v = (j / segments) * Math.PI * 2;
-      ctx.beginPath();
-      for (let i = 0; i <= rings; i += 1) {
-        const u = (i / rings) * Math.PI * 2;
-        const p = project(rotate(torusPoint(u, v, R, r), ax, ay), scale, cx, cy);
-        if (i === 0) ctx.moveTo(p.x, p.y);
         else ctx.lineTo(p.x, p.y);
       }
       ctx.stroke();
     }
   }
 
-  function tick() {
+  function tick(now) {
     if (!running) return;
-    if (!reduceMotion) angle += 0.0032;
+    time = now * 0.001;
+    if (!reduceMotion) {
+      spin += (targetSpin - spin) * 0.04;
+      tilt += (targetTilt - tilt) * 0.04;
+      targetSpin += 0.0034;
+    }
     draw();
     frame = window.requestAnimationFrame(tick);
+  }
+
+  function onPointer(event) {
+    if (reduceMotion) return;
+    const rect = canvas.getBoundingClientRect();
+    const nx = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
+    targetTilt = 0.92 + ny * 0.18;
+    targetSpin += nx * 0.01;
+  }
+
+  function onScroll() {
+    if (reduceMotion) return;
+    const y = Math.min(window.scrollY / 480, 1);
+    targetTilt = 0.92 + y * 0.16;
   }
 
   function onVisibility() {
@@ -114,23 +129,27 @@ export function startMesh(canvas) {
       window.cancelAnimationFrame(frame);
     } else if (!running) {
       running = true;
-      tick();
+      frame = window.requestAnimationFrame(tick);
     }
   }
 
   const observer = new MutationObserver(() => draw());
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   window.addEventListener("resize", draw);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  canvas.addEventListener("pointermove", onPointer);
   document.addEventListener("visibilitychange", onVisibility);
 
   if (reduceMotion) draw();
-  else tick();
+  else frame = window.requestAnimationFrame(tick);
 
   return () => {
     running = false;
     window.cancelAnimationFrame(frame);
     observer.disconnect();
     window.removeEventListener("resize", draw);
+    window.removeEventListener("scroll", onScroll);
+    canvas.removeEventListener("pointermove", onPointer);
     document.removeEventListener("visibilitychange", onVisibility);
   };
 }
