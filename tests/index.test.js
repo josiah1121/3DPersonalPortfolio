@@ -3,29 +3,58 @@ import fs from 'fs';
 import path from 'path';
 import { JSDOM } from 'jsdom';
 
-describe('index.html structure', () => {
-  // Read the actual file from the root directory
-  const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
-  const dom = new JSDOM(html);
-  const { document } = dom.window;
+const html = fs.readFileSync(path.resolve(__dirname, '../index.html'), 'utf8');
+const document = new JSDOM(html).window.document;
+const pageText = html.toLowerCase();
 
-  it('has the correct title', () => {
-    expect(document.title).toBe('Josiah Clark - Personal Portfolio');
-  });
-
-  it('contains the essential viewport meta tag for mobile responsiveness', () => {
+describe('index.html', () => {
+  it('has the portfolio title and mobile viewport', () => {
+    expect(document.title).toContain('Josiah Clark');
     const viewport = document.querySelector('meta[name="viewport"]');
     expect(viewport.getAttribute('content')).toContain('width=device-width');
   });
 
-  it('includes the style.css link', () => {
-    const link = document.querySelector('link[rel="stylesheet"]');
-    expect(link.getAttribute('href')).toBe('style.css');
+  it('includes SEO and Open Graph tags for the custom domain', () => {
+    expect(document.querySelector('link[rel="canonical"]').getAttribute('href')).toBe('https://josiahclark.com/');
+    expect(document.querySelector('meta[property="og:url"]').getAttribute('content')).toBe('https://josiahclark.com/');
+    expect(document.querySelector('meta[property="og:image"]').getAttribute('content')).toBe('https://josiahclark.com/og.png');
+    expect(document.querySelector('meta[name="description"]').getAttribute('content').length).toBeGreaterThan(40);
   });
 
-  it('loads main.js as a module', () => {
-    // We look for a script tag that is a module and points to main.js
-    const mainScript = document.querySelector('script[type="module"][src*="main.js"]');
-    expect(mainScript).not.toBeNull();
+  it('loads the stylesheet and main module', () => {
+    expect(document.querySelector('link[rel="stylesheet"]').getAttribute('href')).toBe('/src/styles.css');
+    expect(document.querySelector('script[type="module"][src="/src/main.js"]')).not.toBeNull();
+  });
+
+  it('has intro, StrikeZone, projects, and contact sections', () => {
+    expect(document.querySelector('h1').textContent).toBe('Josiah Clark');
+    expect(document.querySelector('#strikezone')).not.toBeNull();
+    expect(document.querySelector('#projects')).not.toBeNull();
+    expect(document.querySelector('#contact')).not.toBeNull();
+    expect(document.querySelector('.skip-link')).not.toBeNull();
+  });
+
+  it('features StrikeZone with the site and App Store links', () => {
+    const flagship = document.querySelector('#strikezone');
+    expect(flagship.textContent).toContain('60+ users');
+    expect(flagship.textContent).toContain('Live on the App Store');
+    expect(flagship.querySelector('a[href="https://strikezonebb.com"]')).not.toBeNull();
+    expect(flagship.querySelector('a[href="https://apps.apple.com/us/app/strikezone-pro/id6739788294"]')).not.toBeNull();
+  });
+
+  it('links GitHub and marks email and LinkedIn as placeholders', () => {
+    expect(document.querySelector('#contact a[href="https://github.com/josiah1121"]')).not.toBeNull();
+    expect(document.querySelector('#contact').textContent).toContain('Placeholder');
+    expect(document.querySelector('#contact').textContent).toContain('your-email@example.com');
+  });
+
+  it('does not mention removed ventures or ratings', () => {
+    expect(pageText).not.toContain('twenty seven north');
+    expect(pageText).not.toContain('twentysevennorth');
+    expect(pageText).not.toContain('magnetic monkey');
+    expect(pageText).not.toContain('magneticmonkey');
+    expect(pageText).not.toContain('social-media-platform');
+    expect(pageText).not.toContain('5.0');
+    expect(pageText).not.toContain('ratings');
   });
 });
