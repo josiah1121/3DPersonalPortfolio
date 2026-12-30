@@ -1,23 +1,33 @@
 import * as THREE from "three";
 
-function torusPoint(u, v, major, minor) {
-  const ring = major + minor * Math.cos(v);
+function bandPoint(u, v, radius, height, twist, fold) {
+  const bottomAngle = u;
+  const topAngle = u + twist;
+  const x0 = radius * Math.cos(bottomAngle);
+  const z0 = radius * Math.sin(bottomAngle);
+  const x1 = radius * Math.cos(topAngle);
+  const z1 = radius * Math.sin(topAngle);
+
+  const rim = fold * Math.sin(u * 2.0 + twist * 0.35);
+  const y0 = -height * 0.5 + rim * 0.22;
+  const y1 = height * 0.5 + rim * 0.35 + fold * 1.7 * Math.cos(u + 0.15);
+
   return new THREE.Vector3(
-    ring * Math.cos(u),
-    minor * Math.sin(v),
-    ring * Math.sin(u),
+    x0 + (x1 - x0) * v,
+    y0 + (y1 - y0) * v,
+    z0 + (z1 - z0) * v,
   );
 }
 
-function buildHelixFamily(count, samples, major, minor, turns, phase) {
+function buildHelixFamily(count, samples, radius, height, twist, wind, phase) {
   const positions = [];
   for (let i = 0; i < count; i += 1) {
-    const offset = (i / count) * Math.PI * 2;
+    const offset = (i / count) * Math.PI * 2 + phase;
     for (let s = 0; s < samples; s += 1) {
-      const u0 = (s / samples) * Math.PI * 2;
-      const u1 = ((s + 1) / samples) * Math.PI * 2;
-      const a = torusPoint(u0, turns * u0 + offset + phase, major, minor);
-      const b = torusPoint(u1, turns * u1 + offset + phase, major, minor);
+      const t0 = s / samples;
+      const t1 = (s + 1) / samples;
+      const a = bandPoint(offset + wind * Math.PI * 2 * t0, t0, radius, height, twist, 0.2);
+      const b = bandPoint(offset + wind * Math.PI * 2 * t1, t1, radius, height, twist, 0.2);
       positions.push(a.x, a.y, a.z, b.x, b.y, b.z);
     }
   }
@@ -47,44 +57,44 @@ export function startMesh(canvas) {
   }
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 20);
-  camera.position.set(0.06, 0.3, 6.15);
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 20);
+  camera.position.set(0.0, 0.04, 5.7);
 
   const group = new THREE.Group();
   scene.add(group);
 
-  const major = 0.9;
-  const minor = 0.64;
-  const lines = coarse ? 48 : 78;
-  const samples = coarse ? 88 : 128;
+  const radius = 1.08;
+  const height = radius * 1.05;
+  const lines = coarse ? 68 : 98;
+  const samples = coarse ? 48 : 70;
+  const wind = 0.3;
   const material = new THREE.LineBasicMaterial({
     transparent: true,
     depthWrite: false,
     depthTest: false,
   });
 
-  let phase = 0.2;
+  let twist = 1.72;
   let familyA = new THREE.LineSegments(
-    buildHelixFamily(lines, samples, major, minor, 2.15, phase),
+    buildHelixFamily(lines, samples, radius, height, twist, wind, 0.08),
     material,
   );
   let familyB = new THREE.LineSegments(
-    buildHelixFamily(lines, samples, major, minor, -2.15, phase * 0.6),
+    buildHelixFamily(lines, samples, radius, height, -twist, -wind, 0.08),
     material,
   );
   group.add(familyA, familyB);
-  group.scale.setScalar(0.9);
 
   let frame = 0;
   let running = true;
-  let spin = 0.32;
-  let tilt = 0.8;
-  let targetTilt = 0.8;
+  let spin = 0.22;
+  let tilt = 1.05;
+  let targetTilt = 1.05;
 
   function applyTheme() {
     const dark = document.documentElement.getAttribute("data-theme") === "dark";
     material.color.set(dark ? 0xf2f2f2 : 0x3a3a3a);
-    material.opacity = dark ? 0.18 : 0.16;
+    material.opacity = dark ? 0.26 : 0.28;
     material.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending;
     material.needsUpdate = true;
   }
@@ -98,16 +108,16 @@ export function startMesh(canvas) {
     camera.updateProjectionMatrix();
   }
 
-  function rebuild(nextPhase) {
+  function rebuild(nextTwist) {
     group.remove(familyA, familyB);
     familyA.geometry.dispose();
     familyB.geometry.dispose();
     familyA = new THREE.LineSegments(
-      buildHelixFamily(lines, samples, major, minor, 2.15, nextPhase),
+      buildHelixFamily(lines, samples, radius, height, nextTwist, wind, 0.08),
       material,
     );
     familyB = new THREE.LineSegments(
-      buildHelixFamily(lines, samples, major, minor, -2.15, nextPhase * 0.6),
+      buildHelixFamily(lines, samples, radius, height, -nextTwist, -wind, 0.08),
       material,
     );
     group.add(familyA, familyB);
@@ -116,7 +126,7 @@ export function startMesh(canvas) {
   function draw() {
     group.rotation.x = tilt;
     group.rotation.y = spin;
-    group.rotation.z = -0.22;
+    group.rotation.z = -0.18;
     renderer.render(scene, camera);
   }
 
@@ -124,12 +134,12 @@ export function startMesh(canvas) {
     if (!running) return;
     if (!reduceMotion) {
       const t = now * 0.001;
-      spin += 0.0031;
+      spin += 0.0026;
       tilt += (targetTilt - tilt) * 0.04;
-      const nextPhase = 0.2 + Math.sin(t * 0.28) * 0.35;
-      if (Math.abs(nextPhase - phase) > 0.012) {
-        phase = nextPhase;
-        rebuild(phase);
+      const nextTwist = 1.72 + Math.sin(t * 0.26) * 0.12;
+      if (Math.abs(nextTwist - twist) > 0.01) {
+        twist = nextTwist;
+        rebuild(twist);
       }
     }
     draw();
@@ -140,7 +150,7 @@ export function startMesh(canvas) {
     if (reduceMotion) return;
     const rect = canvas.getBoundingClientRect();
     const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
-    targetTilt = 0.8 + ny * 0.08;
+    targetTilt = 1.05 + ny * 0.07;
   }
 
   function onVisibility() {
