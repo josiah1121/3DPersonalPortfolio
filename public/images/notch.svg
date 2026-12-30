@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300">
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    rect[width="106"] { transform-origin: 156px 153px; animation: play 12s linear infinite; }
+    @keyframes play { 0% { transform: scaleX(.05); } 94%,100% { transform: scaleX(2.31); } }
+  }
+</style>
+<defs>
+<linearGradient id="bg" x2="1" y2="1">
+<stop stop-color="#8792d7"/>
+<stop offset="1" stop-color="#fad0b4"/>
+</linearGradient>
+</defs>
+<rect width="560" height="300" fill="url(#bg)"/>
+<path d="M0 240Q160 45 370 190T600 80V300H0" fill="#61549c"/>
+<path d="M0 285Q160 145 350 230T600 200V300H0" fill="#302952"/>
+<rect x="38" y="54" width="484" height="300" rx="25" fill="#111"/>
+<rect x="48" y="64" width="464" height="300" rx="16" fill="url(#bg)"/>
+<path d="M48 245Q140 125 310 254T512 140V300H48" fill="#524fa9"/>
+<rect x="134" y="56" width="292" height="127" rx="25" fill="#070709"/>
+<rect x="155" y="83" width="54" height="54" rx="9" fill="#e77948"/>
+<circle cx="182" cy="110" r="19" fill="#ffcc91"/>
+<path d="M155 123L177 103L209 134H155" fill="#7a2a4d"/>
+<text x="224" y="103" font-family="Arial,sans-serif" font-size="15" font-weight="600" fill="white">Night Drive</text>
+<text x="224" y="126" font-family="Arial,sans-serif" font-size="13" font-weight="600" fill="#aaa">Now playing</text>
+<rect x="156" y="153" width="245" height="4" rx="2" fill="#444"/>
+<rect x="156" y="153" width="106" height="4" rx="2" fill="white"/>
+<rect x="373" y="100" width="6" height="20" rx="2" fill="white"/>
+<rect x="385" y="100" width="6" height="20" rx="2" fill="white"/>
+</svg>
