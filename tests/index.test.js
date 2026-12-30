@@ -47,10 +47,16 @@ describe('index.html', () => {
     expect(flagship.querySelector('a[href="https://apps.apple.com/us/app/strikezone-pro/id6739788294"]')).not.toBeNull();
   });
 
-  it('links GitHub and marks email and LinkedIn as placeholders', () => {
+  it('links GitHub and omits unfinished contact details', () => {
     expect(document.querySelector('#contact a[href="https://github.com/josiah1121"]')).not.toBeNull();
-    expect(document.querySelector('#contact').textContent).toContain('Placeholder');
-    expect(document.querySelector('#contact').textContent).toContain('your-email@example.com');
+    expect(document.querySelector('#contact').textContent).not.toContain('Placeholder');
+    expect(document.querySelector('#contact').textContent).not.toContain('your-email@example.com');
+  });
+
+  it("keeps the flagship out of navigation and illustrates eight projects", () => {
+    expect(document.querySelectorAll('a[href="#strikezone"]')).toHaveLength(0);
+    expect(document.querySelectorAll(".project-card .art img")).toHaveLength(8);
+    expect(pageText).not.toContain("kestrel");
   });
 
   it('does not mention removed ventures or ratings', () => {

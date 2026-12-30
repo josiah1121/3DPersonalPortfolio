@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Josiah Clark — Builder &amp; Developer</title>
-  <meta name="description" content="Josiah Clark is a builder and developer in St. Petersburg, Florida. Flagship project: StrikeZone, a baseball app live on the App Store.">
+  <title>Josiah Clark — Software Engineer</title>
+  <meta name="description" content="Josiah Clark is a software engineer in St. Petersburg, Florida, working across hardware, systems integration, DevOps, and application development.">
   <meta name="author" content="Josiah Clark">
   <meta name="theme-color" content="#f4f4f2">
   <link rel="canonical" href="https://josiahclark.com/">
 
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Josiah Clark">
-  <meta property="og:title" content="Josiah Clark — Builder &amp; Developer">
-  <meta property="og:description" content="Builder and developer in St. Petersburg, Florida. Flagship project: StrikeZone, a baseball app live on the App Store.">
+  <meta property="og:title" content="Josiah Clark — Software Engineer">
+  <meta property="og:description" content="Josiah Clark is a software engineer in St. Petersburg, Florida, working across hardware, systems integration, DevOps, and application development.">
   <meta property="og:url" content="https://josiahclark.com/">
   <meta property="og:image" content="https://josiahclark.com/og.png">
   <meta property="og:image:width" content="1200">
@@ -20,8 +20,8 @@
   <meta property="og:locale" content="en_US">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Josiah Clark — Builder &amp; Developer">
-  <meta name="twitter:description" content="Builder and developer in St. Petersburg, Florida. Flagship project: StrikeZone, a baseball app live on the App Store.">
+  <meta name="twitter:title" content="Josiah Clark — Software Engineer">
+  <meta name="twitter:description" content="Josiah Clark is a software engineer in St. Petersburg, Florida, working across hardware, systems integration, DevOps, and application development.">
   <meta name="twitter:image" content="https://josiahclark.com/og.png">
 
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -47,7 +47,7 @@
       "@type": "Person",
       "name": "Josiah Clark",
       "url": "https://josiahclark.com/",
-      "jobTitle": "Builder and developer",
+      "jobTitle": "Software Engineer",
       "address": {
         "@type": "PostalAddress",
         "addressLocality": "St. Petersburg",
@@ -65,13 +65,13 @@
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="#top">
-        <span class="brand-mark" aria-hidden="true"></span>
+        <canvas class="brand-mark" width="90" height="90" aria-hidden="true"></canvas>
         <span>Josiah Clark</span>
       </a>
 
       <nav class="pill-nav" aria-label="Primary">
         <a href="#top">Home</a>
-        <a href="#strikezone">StrikeZone</a>
+        <a href="#skills">Skills</a>
         <a href="#projects">Projects</a>
         <a href="#contact">Contact</a>
       </nav>
@@ -90,7 +90,7 @@
     </div>
     <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile">
       <a href="#top">Home</a>
-      <a href="#strikezone">StrikeZone</a>
+      <a href="#skills">Skills</a>
       <a href="#projects">Projects</a>
       <a href="#contact">Contact</a>
     </nav>
@@ -99,17 +99,104 @@
   <main id="main">
     <section id="top" class="hero">
       <div class="hero-glow" aria-hidden="true"></div>
-      <canvas id="mesh" class="hero-mesh" width="720" height="320" aria-hidden="true"></canvas>
+      <canvas id="mesh" class="hero-mesh" width="800" height="420" aria-hidden="true"></canvas>
       <h1>Josiah Clark.</h1>
-      <p class="hero-line">Builder and developer in St. Petersburg, Florida.</p>
-      <p class="placeholder-note">
-        <span class="placeholder-tag">Placeholder</span>
-        Short bio and headshot still to add.
-      </p>
+      <p class="hero-line">I’m a software engineer who’s worked on mobile apps, websites, developer tools, and hardware. In my free time, I like learning by building things of my own. I’m always up for a good problem to solve.</p>
       <div class="chip-row">
-        <a class="chip" href="#strikezone">StrikeZone</a>
-        <a class="chip" href="#projects">Projects</a>
+        <a class="btn" href="#projects">View my work ↓</a>
         <a class="chip" href="https://github.com/josiah1121" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </section>
+
+    <section class="section" id="skills" aria-labelledby="skills-title">
+      <div class="wrap">
+        <p class="kicker">Engineering</p>
+        <h2 id="skills-title">Skills in practice</h2>
+        <fieldset class="skills-board" aria-labelledby="skills-title">
+          <div class="skill-picker">
+            <label><input type="radio" name="skill" value="5" aria-controls="skill-5" checked>Full Stack</label>
+            <label><input type="radio" name="skill" value="0" aria-controls="skill-0">Hardware</label>
+            <label><input type="radio" name="skill" value="1" aria-controls="skill-1">Systems</label>
+            <label><input type="radio" name="skill" value="2" aria-controls="skill-2">DevOps</label>
+            <label><input type="radio" name="skill" value="3" aria-controls="skill-3">Automation</label>
+            <label><input type="radio" name="skill" value="4" aria-controls="skill-4">iOS</label>
+          </div>
+          <div class="circuit" aria-hidden="true">
+              <svg viewBox="0 0 400 240" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <g id="traces">
+                  <path d="M0 120H144M20 64H76L112 100H144M64 20L124 80H144M0 176H76L112 140H144M64 220L124 160H144M160 64V45L128 13M180 64V0M200 64V23"/>
+                  <circle cx="16" cy="64" r="4"/><circle cx="61" cy="17" r="4"/><circle cx="61" cy="223" r="4"/>
+                </g>
+                <use href="#traces" transform="rotate(180 200 120)"/>
+                <g class="signals" stroke-width="3">
+                  <path pathLength="100" d="M20 64H76L112 100H144"/>
+                  <path pathLength="100" d="M380 176H324L288 140H256"/>
+                  <path pathLength="100" d="M144 140H112L76 176H0"/>
+                  <path pathLength="100" d="M256 100H288L324 64H400"/>
+                </g>
+                <rect x="144" y="64" width="112" height="112" rx="15"/>
+                <rect x="153" y="73" width="94" height="94" rx="9" opacity=".4"/>
+                <path class="symbol symbol-5" transform="translate(200 120)" stroke-width="3" d="M0 -25L28 -11L0 3L-28 -11ZM-28 0L0 14L28 0M-28 11L0 25L28 11"/>
+                <path class="symbol symbol-0" transform="translate(200 120)" stroke-width="3" d="M0 -5C-24 -36 22 -38 8 -9L4 -3M5 0C36 -24 38 22 9 8L3 4M0 5C24 36 -22 38 -8 9L-4 3M-5 0C-36 24 -38 -22 -9 -8L-3 -4"/>
+                <path class="symbol symbol-1" transform="translate(200 120)" stroke-width="3" d="M-28 0H-17L-9 -22L3 22L12 -10L18 0H28"/>
+                <path class="symbol symbol-2" transform="translate(200 120)" stroke-width="3" d="M-26 -8H-10V8H-26ZM-10 0H11M11 -8H27V8H11ZM4 -6L10 0L4 6"/>
+                <path class="symbol symbol-3" transform="translate(200 120)" stroke-width="3" d="M-22 -11A24 24 0 0 1 21 -12M21 -24V-11H8M22 11A24 24 0 0 1 -21 12M-21 24V11H-8M-8 0L-2 6L9 -6"/>
+                <path class="symbol symbol-4" transform="translate(200 120)" stroke-width="3" d="M-12 -25H12Q17 -25 17 -20V20Q17 25 12 25H-12Q-17 25 -17 20V-20Q-17 -25 -12 -25ZM-5 18H5M-6 -18H6"/>
+              </svg>
+          </div>
+          <div class="examples" aria-live="polite">
+            <article id="skill-5">
+              <h3>Full Stack Developer</h3>
+              <p>I currently work at Dark Wolf, building both the interfaces people use and the services behind them.</p>
+              <strong>Frontend · Backend · Integration</strong>
+            </article>
+            <article id="skill-0">
+              <h3>Temperature control</h3>
+              <p>I programmed an Arduino in C++ to adjust fan speed based on temperature. The controller also accepted commands over a serial connection from a test program.</p>
+              <strong>C++ · Arduino · Serial communication</strong>
+            </article>
+            <article id="skill-1">
+              <h3>Testing in the field</h3>
+              <p>At Raytheon, I worked on test software that communicated with complex systems over multiple protocols. I also deployed software updates at customer sites in the US and abroad.</p>
+              <strong>Objective-C · System testing · Deployment</strong>
+            </article>
+            <article id="skill-2">
+              <h3>Build and release pipelines</h3>
+              <p>At Collins Aerospace, I built and maintained CI/CD infrastructure to keep builds reliable as systems grew.</p>
+              <strong>Linux · Bash · Azure DevOps · GitLab</strong>
+            </article>
+            <article id="skill-3">
+              <h3>Recruiting workflows</h3>
+              <p>I built a recruiting platform for Inspiration Academy. Coaches can track prospects, schedule follow-ups, and generate offer letters from the same recruit profile.</p>
+              <strong>Full-stack development · Document generation</strong>
+            </article>
+            <article id="skill-4">
+              <h3>Game day tools</h3>
+              <p>I built StrikeZone so baseball teams can schedule games, score each pitch, and use the resulting stats to make decisions. I also played baseball at Campbellsville University.</p>
+              <strong>Swift · Xcode · MongoDB · Firebase</strong>
+            </article>
+          </div>
+        </fieldset>
+        <dl class="credentials" aria-label="Education and certification">
+          <div>
+            <dt>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"/></svg>
+              Education
+            </dt>
+            <dd>Bachelor of Science in Computer Science
+              <span>Campbellsville University · May 2023</span>
+            </dd>
+          </div>
+          <div>
+            <dt>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM8 11l3 3 5-6"/></svg>
+              Certification
+            </dt>
+            <dd>CompTIA Security+
+              <span>Cybersecurity</span>
+            </dd>
+          </div>
+        </dl>
       </div>
     </section>
 
@@ -143,7 +230,6 @@
           </div>
           <figure class="feature-visual">
             <img src="/images/strikezone-og.png" width="1200" height="630" alt="StrikeZone wordmark with the line Data-Driven Baseball">
-            <figcaption><span class="placeholder-tag">Placeholder</span> App Store screenshots can go here.</figcaption>
           </figure>
         </article>
       </div>
@@ -153,53 +239,56 @@
       <div class="wrap">
         <p class="kicker">Selected work</p>
         <h2 id="projects-title">Projects</h2>
-        <p class="section-lede">Other builds, from Mac and iOS apps to local AI tools and concept sites.</p>
+        <p class="section-lede">Illustrated previews of eight apps, tools, and experiments.</p>
         <div class="project-grid">
           <article class="project-card">
+            <picture class="art"><source media="(prefers-reduced-motion: reduce)" srcset="/images/notch.svg?still"><img src="/images/notch.svg" alt="" loading="lazy" width="560" height="300"></picture>
             <p class="project-meta">macOS · SwiftUI</p>
             <h3>Notch Island</h3>
-            <p>A Dynamic Island for the MacBook notch: AI chat, media controls, notifications, and tools that live in the notch or a floating pill.</p>
+            <p>Control music, check notifications, and chat with AI from the MacBook notch.</p>
           </article>
           <article class="project-card">
-            <p class="project-meta">Concept site · HTML</p>
-            <h3>KESTREL RR-1</h3>
-            <p>Landing page for an autonomous VTOL interceptor concept, with a mission sequence, software mock, and specification layout.</p>
-          </article>
-          <article class="project-card">
+            <picture class="art"><source media="(prefers-reduced-motion: reduce)" srcset="/images/aura.svg?still"><img src="/images/aura.svg" alt="" loading="lazy" width="560" height="300"></picture>
             <p class="project-meta">AI prototype · JavaScript</p>
             <h3>Aura</h3>
-            <p>A voice-first AI presence with one ongoing conversation, persistent memory, and a canvas that can show cards instead of a chat transcript.</p>
+            <p>A voice assistant that remembers past conversations and shows visual answers on a canvas.</p>
           </article>
           <article class="project-card">
+            <picture class="art"><source media="(prefers-reduced-motion: reduce)" srcset="/images/hermes.svg?still"><img src="/images/hermes.svg" alt="" loading="lazy" width="560" height="300"></picture>
             <p class="project-meta">Local agents · Python</p>
             <h3>Hermes Orchestrator</h3>
-            <p>A self-hosted agent orchestrator: task planning, sandboxed sessions, working memory, and a web UI for watching tool calls.</p>
+            <p>Plan tasks, run agents in isolated sessions, and watch tool calls from a self-hosted dashboard.</p>
           </article>
           <article class="project-card">
+            <picture class="art"><source media="(prefers-reduced-motion: reduce)" srcset="/images/desk.svg?still"><img src="/images/desk.svg" alt="" loading="lazy" width="560" height="300"></picture>
             <p class="project-meta">Web app · Next.js</p>
             <h3>Design Desk</h3>
-            <p>A design collaboration product in progress, with a permissioned workspace for designers, builders, clients, and trade partners.</p>
+            <p>A shared workspace for designers, clients, and builders to coordinate projects. In development.</p>
           </article>
           <article class="project-card">
+            <picture class="art"><source media="(prefers-reduced-motion: reduce)" srcset="/images/tests.svg?still"><img src="/images/tests.svg" alt="" loading="lazy" width="560" height="300"></picture>
             <p class="project-meta">Developer tool · Python</p>
             <h3>Unit Test Generator</h3>
-            <p>An autonomous LLM unit test generator aimed at Swift and Xcode projects, with parsing, generation, and a compile-check loop.</p>
+            <p>Generates unit tests for Swift projects and checks that they compile in Xcode.</p>
           </article>
           <article class="project-card">
+            <picture class="art"><source media="(prefers-reduced-motion: reduce)" srcset="/images/world.svg?still"><img src="/images/world.svg" alt="" loading="lazy" width="560" height="300"></picture>
             <p class="project-meta">iOS · Unity</p>
             <h3>Open World</h3>
-            <p>An in-progress third-person open-world iOS game: generated terrain, building, and land claims, built toward a playable phone version.</p>
+            <p>An iOS game in development with generated terrain, construction, and land claims.</p>
           </article>
           <article class="project-card">
+            <picture class="art"><source media="(prefers-reduced-motion: reduce)" srcset="/images/home.svg?still"><img src="/images/home.svg" alt="" loading="lazy" width="560" height="300"></picture>
             <p class="project-meta">Web · Three.js</p>
             <h3>3D Smart Home Manager</h3>
-            <p>A browser floor-plan viewer that draws a measured house layout in 3D, with room labels and orbit controls.</p>
+            <p>Explore a measured floor plan in 3D with room labels and an orbiting camera.</p>
             <a href="https://github.com/josiah1121/3DsmartHomeManager" target="_blank" rel="noopener noreferrer">View on GitHub</a>
           </article>
           <article class="project-card">
+            <picture class="art"><source media="(prefers-reduced-motion: reduce)" srcset="/images/buck.svg?still"><img src="/images/buck.svg" alt="" loading="lazy" width="560" height="300"></picture>
             <p class="project-meta">iOS · Swift</p>
             <h3>BuckWatch</h3>
-            <p>An iOS app with map, weather, and moon data for time in the field.</p>
+            <p>Plan time in the field with maps, local weather, and moon data.</p>
             <a href="https://github.com/josiah1121/BuckWatch" target="_blank" rel="noopener noreferrer">View on GitHub</a>
           </article>
         </div>
@@ -210,19 +299,10 @@
       <div class="wrap wrap-narrow">
         <p class="kicker">Contact</p>
         <h2 id="contact-title">Get in touch</h2>
-        <p class="section-lede">GitHub is public. Email and LinkedIn still need real links.</p>
         <ul class="contact-list">
           <li>
             <span>GitHub</span>
             <a href="https://github.com/josiah1121" target="_blank" rel="noopener noreferrer">github.com/josiah1121</a>
-          </li>
-          <li>
-            <span>Email</span>
-            <span class="placeholder-value"><span class="placeholder-tag">Placeholder</span> your-email@example.com</span>
-          </li>
-          <li>
-            <span>LinkedIn</span>
-            <span class="placeholder-value"><span class="placeholder-tag">Placeholder</span> linkedin.com/in/your-profile</span>
           </li>
         </ul>
       </div>

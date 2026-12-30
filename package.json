@@ -23,8 +23,5 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/josiah1121/3DPersonalPortfolio.git"
-  },
-  "dependencies": {
-    "three": "^0.182.0"
   }
 }

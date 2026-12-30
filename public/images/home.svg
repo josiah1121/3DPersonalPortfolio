@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300">
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .ping { transform-origin: 362px 129px; animation: locate 3s ease-out infinite; }
+    @keyframes locate { from { opacity: .95; } to { transform: scale(3.5); opacity: 0; } }
+  }
+</style>
+<defs>
+<linearGradient id="bg" x2="1" y2="1">
+<stop stop-color="#ccdce7"/>
+<stop offset="1" stop-color="#849fad"/>
+</linearGradient>
+</defs>
+<rect width="560" height="300" fill="url(#bg)"/>
+<g transform="matrix(1 .46 -1 .46 257 31)">
+<rect x="8" y="17" width="245" height="208" rx="0" fill="#627d95"/>
+<rect x="0" y="0" width="245" height="208" rx="0" fill="#f6f0df"/>
+<rect x="5" y="5" width="115" height="110" rx="0" fill="#c1d6d7"/>
+<rect x="129" y="9" width="107" height="186" rx="0" fill="#dac4a9"/>
+<rect x="141" y="26" width="28" height="109" rx="6" fill="#fff"/>
+<rect x="141" y="118" width="63" height="25" rx="6" fill="#fff"/>
+<rect x="181" y="54" width="40" height="46" rx="5" fill="#a7886d"/>
+<rect x="15" y="12" width="92" height="80" rx="4" fill="white"/>
+<rect x="22" y="24" width="78" height="67" rx="0" fill="#7b9bad"/>
+<path d="M0 0H245V208H0ZM125 0V85M125 119H0M125 119V169" fill="none" stroke="white" stroke-width="9" stroke-linecap="round"/>
+</g>
+<circle cx="362" cy="129" r="7" fill="#3a7ff5"/>
+<path d="M362 129V82H397" fill="none" stroke="#365573" stroke-width="2" stroke-linecap="round"/>
+<text x="404" y="87" font-family="Arial,sans-serif" font-size="15" font-weight="600" fill="#243c51">Living</text>
+<circle class="ping" cx="362" cy="129" r="11" stroke="#3a7ff5" fill="none" opacity="0" stroke-width="1.5"/>
+</svg>

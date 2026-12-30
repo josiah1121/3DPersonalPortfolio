@@ -1,324 +1,110 @@
-import * as THREE from "three";
-import { Line2 } from "three/examples/jsm/lines/Line2.js";
-import { LineGeometry } from "three/examples/jsm/lines/LineGeometry.js";
-import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
-
-const FOLD = 0.2;
-const STRETCH = 2.25;
-
-function bandPoint(u, v, radius, height, twist) {
-  const bottomAngle = u;
-  const topAngle = u + twist;
-  const x0 = radius * Math.cos(bottomAngle);
-  const z0 = radius * Math.sin(bottomAngle);
-  const x1 = radius * Math.cos(topAngle);
-  const z1 = radius * Math.sin(topAngle);
-
-  const rim = FOLD * Math.sin(u * 2.0 + twist * 0.35);
-  const y0 = -height * 0.5 + rim * 0.22;
-  const y1 = height * 0.5 + rim * 0.35 + FOLD * 1.7 * Math.cos(u + 0.15);
-
-  return new THREE.Vector3(
-    x0 + (x1 - x0) * v,
-    y0 + (y1 - y0) * v,
-    z0 + (z1 - z0) * v,
-  );
-}
-
-function bandNormal(u, v, radius, height, twist) {
-  const eps = 0.0015;
-  const point = bandPoint(u, v, radius, height, twist);
-  const along = bandPoint(u + eps, v, radius, height, twist).sub(point);
-  const across = bandPoint(u, Math.min(1, v + eps), radius, height, twist).sub(point);
-  const normal = new THREE.Vector3().crossVectors(along, across);
-  if (normal.lengthSq() < 1e-10) normal.set(point.x, 0, point.z);
-  normal.normalize();
-  if (normal.x * point.x + normal.z * point.z < 0) normal.negate();
-  return normal;
-}
-
-function helixVertexCount(count, samples) {
-  return count * samples * 2;
-}
-
-function createHelixGeometry(count, samples) {
-  const vertices = helixVertexCount(count, samples);
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(vertices * 3), 3));
-  geometry.setAttribute("aNormal", new THREE.BufferAttribute(new Float32Array(vertices * 3), 3));
-  return geometry;
-}
-
-function writeHelixFamily(geometry, count, samples, radius, height, twist, wind, phase) {
-  const positions = geometry.getAttribute("position").array;
-  const normals = geometry.getAttribute("aNormal").array;
-  let cursor = 0;
-
-  for (let i = 0; i < count; i += 1) {
-    const offset = (i / count) * Math.PI * 2 + phase;
-    for (let s = 0; s < samples; s += 1) {
-      const t0 = s / samples;
-      const t1 = (s + 1) / samples;
-      const u0 = offset + wind * Math.PI * 2 * t0;
-      const u1 = offset + wind * Math.PI * 2 * t1;
-      const a = bandPoint(u0, t0, radius, height, twist);
-      const b = bandPoint(u1, t1, radius, height, twist);
-      const na = bandNormal(u0, t0, radius, height, twist);
-      const nb = bandNormal(u1, t1, radius, height, twist);
-
-      positions[cursor] = a.x;
-      positions[cursor + 1] = a.y;
-      positions[cursor + 2] = a.z;
-      normals[cursor] = na.x;
-      normals[cursor + 1] = na.y;
-      normals[cursor + 2] = na.z;
-      cursor += 3;
-
-      positions[cursor] = b.x;
-      positions[cursor + 1] = b.y;
-      positions[cursor + 2] = b.z;
-      normals[cursor] = nb.x;
-      normals[cursor + 1] = nb.y;
-      normals[cursor + 2] = nb.z;
-      cursor += 3;
-    }
-  }
-
-  geometry.getAttribute("position").needsUpdate = true;
-  geometry.getAttribute("aNormal").needsUpdate = true;
-}
-
-function rimPositions(v, samples, radius, height, twist) {
-  const positions = [];
-  for (let i = 0; i <= samples; i += 1) {
-    const u = (i / samples) * Math.PI * 2;
-    const point = bandPoint(u, v, radius, height, twist);
-    positions.push(point.x, point.y, point.z);
-  }
-  return positions;
-}
-
-function createLineMaterial() {
-  return new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    depthTest: false,
-    uniforms: {
-      uColor: { value: new THREE.Color(0x3a3a3a) },
-      uOpacity: { value: 0.34 },
-      uFace: { value: 0.16 },
-      uEdge: { value: 0.95 },
-      uBack: { value: 0.42 },
-      uPower: { value: 1.85 },
-    },
-    vertexShader: `
-      attribute vec3 aNormal;
-      varying float vFresnel;
-      varying float vSide;
-      uniform float uBack;
-      uniform float uPower;
-
-      void main() {
-        vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
-        vec3 viewNormal = normalize(normalMatrix * aNormal);
-        vec3 viewDir = normalize(-viewPosition.xyz);
-        float facing = dot(viewNormal, viewDir);
-        vSide = facing >= 0.0 ? 1.0 : uBack;
-        vFresnel = pow(1.0 - abs(facing), uPower);
-        gl_Position = projectionMatrix * viewPosition;
-      }
-    `,
-    fragmentShader: `
-      uniform vec3 uColor;
-      uniform float uOpacity;
-      uniform float uFace;
-      uniform float uEdge;
-      varying float vFresnel;
-      varying float vSide;
-
-      void main() {
-        float alpha = mix(uFace, uEdge, vFresnel) * vSide * uOpacity;
-        gl_FragColor = vec4(uColor, alpha);
-      }
-    `,
-  });
-}
-
+// Project a twisted ribbon of particles. Each point keeps its place as the surface turns.
 export function startMesh(canvas) {
-  if (!canvas) return () => {};
+  if (!canvas || !window.CanvasRenderingContext2D) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const { sin, cos, PI } = Math;
+  let width, height, frame, last = 0, time = 0, visible = false;
+  let x = 0, y = 0, targetX = 0, targetY = 0;
 
-  const reduceMotion = typeof window.matchMedia === "function"
-    && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const coarse = typeof window.matchMedia === "function"
-    && window.matchMedia("(pointer: coarse)").matches;
+  let rippleStart = -2, rippleX = 0, rippleY = 0;
 
-  let renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({
-      canvas,
-      alpha: true,
-      antialias: true,
-      powerPreference: "low-power",
-    });
-  } catch {
-    return () => {};
-  }
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 20);
-  camera.position.set(0.0, 0.04, 5.7);
-
-  const group = new THREE.Group();
-  scene.add(group);
-
-  const radius = 1.08;
-  const height = radius * 1.05;
-  const lines = coarse ? 68 : 98;
-  const samples = coarse ? 48 : 70;
-  const rimSamples = coarse ? 140 : 220;
-  const wind = 0.28;
-  const meshMaterial = createLineMaterial();
-
-  let twist = 1.72;
-  const familyAGeometry = createHelixGeometry(lines, samples);
-  const familyBGeometry = createHelixGeometry(lines, samples);
-  writeHelixFamily(familyAGeometry, lines, samples, radius, height, twist, wind, 0.08);
-  writeHelixFamily(familyBGeometry, lines, samples, radius, height, twist, -wind, 0.08);
-
-  const familyA = new THREE.LineSegments(familyAGeometry, meshMaterial);
-  const familyB = new THREE.LineSegments(familyBGeometry, meshMaterial);
-
-  const rimMaterial = new LineMaterial({
-    transparent: true,
-    depthWrite: false,
-    depthTest: false,
-    linewidth: coarse ? 1.35 : 1.7,
-    worldUnits: false,
-  });
-
-  const topRimGeometry = new LineGeometry();
-  const bottomRimGeometry = new LineGeometry();
-  topRimGeometry.setPositions(rimPositions(1, rimSamples, radius, height, twist));
-  bottomRimGeometry.setPositions(rimPositions(0, rimSamples, radius, height, twist));
-  const topRim = new Line2(topRimGeometry, rimMaterial);
-  const bottomRim = new Line2(bottomRimGeometry, rimMaterial);
-  topRim.computeLineDistances();
-  bottomRim.computeLineDistances();
-
-  group.add(familyA, familyB, topRim, bottomRim);
-  group.scale.set(STRETCH, 1, 1);
-
-  let frame = 0;
-  let running = true;
-  let spin = 0.22;
-  let tilt = 1.05;
-  let targetTilt = 1.05;
-
-  function applyTheme() {
-    const dark = document.documentElement.getAttribute("data-theme") === "dark";
-    meshMaterial.uniforms.uColor.value.set(dark ? 0xf4f4f4 : 0x2c2c2c);
-    meshMaterial.uniforms.uOpacity.value = dark ? 0.78 : 0.7;
-    meshMaterial.uniforms.uFace.value = dark ? 0.34 : 0.38;
-    meshMaterial.uniforms.uEdge.value = dark ? 1.0 : 0.96;
-    meshMaterial.uniforms.uBack.value = dark ? 0.46 : 0.52;
-    meshMaterial.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending;
-    meshMaterial.needsUpdate = true;
-
-    rimMaterial.color.set(dark ? 0xffffff : 0x1c1c1c);
-    rimMaterial.opacity = dark ? 0.96 : 0.86;
-    rimMaterial.blending = dark ? THREE.AdditiveBlending : THREE.NormalBlending;
-    rimMaterial.needsUpdate = true;
-  }
-
-  function resize() {
-    const width = Math.max(canvas.clientWidth || window.innerWidth, 1);
-    const heightPx = Math.max(canvas.clientHeight || 420, 1);
-    const dpr = Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2);
-    renderer.setPixelRatio(dpr);
-    renderer.setSize(width, heightPx, false);
-    camera.aspect = width / heightPx;
-    camera.updateProjectionMatrix();
-    rimMaterial.resolution.set(width * dpr, heightPx * dpr);
-    group.scale.set(STRETCH, 1, 1);
-  }
-
-  function rebuild(nextTwist) {
-    writeHelixFamily(familyAGeometry, lines, samples, radius, height, nextTwist, wind, 0.08);
-    writeHelixFamily(familyBGeometry, lines, samples, radius, height, nextTwist, -wind, 0.08);
-    topRimGeometry.setPositions(rimPositions(1, rimSamples, radius, height, nextTwist));
-    bottomRimGeometry.setPositions(rimPositions(0, rimSamples, radius, height, nextTwist));
-    topRim.computeLineDistances();
-    bottomRim.computeLineDistances();
-  }
-
-  function draw() {
-    group.rotation.x = tilt;
-    group.rotation.y = spin;
-    group.rotation.z = -0.18;
-    renderer.render(scene, camera);
-  }
-
-  function tick(now) {
-    if (!running) return;
-    if (!reduceMotion) {
-      const t = now * 0.001;
-      spin += 0.0026;
-      tilt += (targetTilt - tilt) * 0.04;
-      const nextTwist = 1.72 + Math.sin(t * 0.26) * 0.12;
-      if (Math.abs(nextTwist - twist) > 0.01) {
-        twist = nextTwist;
-        rebuild(twist);
+  // Stable jitter breaks up the regular grid without flickering between frames.
+  const scatter = Float32Array.from({ length: 24000 }, () => Math.random() - .5);
+  function paint() {
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = getComputedStyle(canvas).color;
+    const phase = .65 + time * .36 + x;
+    const tilt = .34 + .12 * sin(time * .57) + y * .32;
+    const columns = width < 500 ? 176 : 300;
+    const rows = width < 500 ? 25 : 40;
+    const age = time - rippleStart;
+    const assemble = motion.matches ? 0 : Math.max(0, 1 - time / 1.45) ** 3;
+    const wave = !motion.matches && age < 1.15;
+    const scale = width / 3.05;
+    for (let i = 0; i < columns; i++) {
+      const u = 2 * PI * i / columns;
+      const roll = 2 * u + phase;
+      const rise = .27 * sin(roll - .65) + .07 * cos(3 * u + phase);
+      const radial = .38 * cos(roll);
+      const cx = cos(u), dx = radial * cx;
+      const cy = sin(u) * tilt + rise, dy = radial * sin(u) * tilt + .36 * sin(roll);
+      const depth = .5 + .5 * sin(u);
+      const size = (width < 500 ? .64 : .8) * (.9 + .4 * depth);
+      ctx.globalAlpha = .63 + .31 * depth;
+      ctx.beginPath();
+      for (let j = 0; j < rows; j++) {
+        const v = 2 * j / (rows - 1) - 1;
+        const k = 2 * (i * rows + j);
+        const loose = j % 9 === 1;
+        const spread = assemble * 1.35 + (loose ? .10 + .07 * sin(time + 3 * u) : .009);
+        let px = width / 2 + scale * (cx + v * dx + scatter[k] * spread);
+        let py = height / 2 + scale * (.71 * (cy + v * dy) + scatter[k + 1] * spread);
+        // A short radial pulse travels from the tap and settles back into the ribbon.
+        if (wave) {
+          const rx = px - rippleX, ry = py - rippleY;
+          const distance = Math.sqrt(rx * rx + ry * ry);
+          const offset = distance / width - age * .87;
+          if (Math.abs(offset) < .14) {
+            const push = (1 + cos(offset * PI / .14)) * .032 * width
+              * (1 - age / 1.15) / Math.max(distance, 1);
+            px += rx * push;
+            py += ry * push;
+          }
+        }
+        const radius = size * (loose ? .65 : 1 + scatter[k] * .6);
+        ctx.moveTo(px + radius, py);
+        ctx.arc(px, py, radius, 0, 2 * PI);
       }
-    }
-    draw();
-    frame = window.requestAnimationFrame(tick);
-  }
-
-  function onPointer(event) {
-    if (reduceMotion) return;
-    const rect = canvas.getBoundingClientRect();
-    const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
-    targetTilt = 1.05 + ny * 0.07;
-  }
-
-  function onVisibility() {
-    if (document.hidden) {
-      running = false;
-      window.cancelAnimationFrame(frame);
-    } else if (!running) {
-      running = true;
-      frame = window.requestAnimationFrame(tick);
+      ctx.fill();
     }
   }
 
-  applyTheme();
-  resize();
+  function animate(now) {
+    const dt = Math.min(.05, (now - last) / 1000);
+    last = now;
+    time += dt;
+    x += (targetX - x) * dt * 5;
+    y += (targetY - y) * dt * 5;
+    paint();
+    frame = requestAnimationFrame(animate);
+  }
 
-  const observer = new MutationObserver(() => {
-    applyTheme();
-    draw();
+  function refresh() {
+    cancelAnimationFrame(frame);
+    if (!visible || document.hidden) return;
+    const ratio = Math.min(3, window.devicePixelRatio);
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    paint();
+    if (!motion.matches) frame = requestAnimationFrame(animate);
+  }
+
+  canvas.addEventListener("click", event => {
+    if (motion.matches) return;
+    rippleX = event.offsetX;
+    rippleY = event.offsetY;
+    rippleStart = time;
   });
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  window.addEventListener("resize", () => {
-    resize();
-    draw();
+
+  const hero = canvas.parentElement;
+  hero.addEventListener("pointermove", event => {
+    if (event.pointerType !== "mouse") return;
+    const rect = hero.getBoundingClientRect();
+    targetX = (event.clientX - rect.left) / rect.width - .5;
+    targetY = (event.clientY - rect.top) / rect.height - .5;
   });
-  canvas.addEventListener("pointermove", onPointer);
-  document.addEventListener("visibilitychange", onVisibility);
-
-  if (reduceMotion) draw();
-  else frame = window.requestAnimationFrame(tick);
-
-  return () => {
-    running = false;
-    window.cancelAnimationFrame(frame);
-    observer.disconnect();
-    familyAGeometry.dispose();
-    familyBGeometry.dispose();
-    topRimGeometry.dispose();
-    bottomRimGeometry.dispose();
-    meshMaterial.dispose();
-    rimMaterial.dispose();
-    renderer.dispose();
-  };
+  hero.addEventListener("pointerleave", () => { targetX = targetY = 0; });
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    refresh();
+  }).observe(canvas);
+  new ResizeObserver(refresh).observe(canvas);
+  new MutationObserver(refresh).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  motion.addEventListener("change", refresh);
+  document.addEventListener("visibilitychange", refresh);
 }

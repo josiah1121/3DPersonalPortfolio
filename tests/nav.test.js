@@ -11,8 +11,18 @@ describe('mobile navigation', () => {
     global.document = dom.window.document;
   });
 
-  it('opens and closes the menu', async () => {
+  it('switches skill examples and toggles the mobile menu', async () => {
     await import('../src/main.js');
+    const choices = document.querySelectorAll(".skill-picker input");
+    expect(choices).toHaveLength(6);
+    expect(document.querySelector(".examples article:not([hidden])").textContent).toContain("Dark Wolf");
+    choices.forEach(choice => {
+      choice.click();
+      const active = document.querySelectorAll(".examples article:not([hidden])");
+      expect(active).toHaveLength(1);
+      expect(active[0].id).toBe(choice.getAttribute("aria-controls"));
+    });
+
     const toggle = document.querySelector('.nav-toggle');
     const nav = document.querySelector('#mobile-nav');
 

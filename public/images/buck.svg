@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 300">
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .ping { transform-origin: 426px 130px; animation: locate 3s ease-out infinite; }
+    @keyframes locate { from { opacity: .95; } to { transform: scale(3.5); opacity: 0; } }
+  }
+</style>
+<defs>
+<linearGradient id="bg" x2="1" y2="1">
+<stop stop-color="#415945"/>
+<stop offset="1" stop-color="#192d27"/>
+</linearGradient>
+</defs>
+<rect width="560" height="300" fill="url(#bg)"/>
+<ellipse cx="426" cy="130" rx="35" ry="56" transform="rotate(35 426 130)" fill="none" stroke="#b6c291" opacity=".26"/>
+<ellipse cx="426" cy="130" rx="46" ry="69" transform="rotate(35 426 130)" fill="none" stroke="#b6c291" opacity=".26"/>
+<ellipse cx="426" cy="130" rx="57" ry="82" transform="rotate(35 426 130)" fill="none" stroke="#b6c291" opacity=".26"/>
+<ellipse cx="426" cy="130" rx="68" ry="95" transform="rotate(35 426 130)" fill="none" stroke="#b6c291" opacity=".26"/>
+<ellipse cx="426" cy="130" rx="79" ry="108" transform="rotate(35 426 130)" fill="none" stroke="#b6c291" opacity=".26"/>
+<ellipse cx="426" cy="130" rx="90" ry="121" transform="rotate(35 426 130)" fill="none" stroke="#b6c291" opacity=".26"/>
+<ellipse cx="426" cy="130" rx="101" ry="134" transform="rotate(35 426 130)" fill="none" stroke="#b6c291" opacity=".26"/>
+<ellipse cx="426" cy="130" rx="112" ry="147" transform="rotate(35 426 130)" fill="none" stroke="#b6c291" opacity=".26"/>
+<ellipse cx="426" cy="130" rx="123" ry="160" transform="rotate(35 426 130)" fill="none" stroke="#b6c291" opacity=".26"/>
+<ellipse cx="426" cy="130" rx="134" ry="173" transform="rotate(35 426 130)" fill="none" stroke="#b6c291" opacity=".26"/>
+<ellipse cx="426" cy="130" rx="145" ry="186" transform="rotate(35 426 130)" fill="none" stroke="#b6c291" opacity=".26"/>
+<ellipse cx="426" cy="130" rx="156" ry="199" transform="rotate(35 426 130)" fill="none" stroke="#b6c291" opacity=".26"/>
+<ellipse cx="426" cy="130" rx="167" ry="212" transform="rotate(35 426 130)" fill="none" stroke="#b6c291" opacity=".26"/>
+<ellipse cx="426" cy="130" rx="178" ry="225" transform="rotate(35 426 130)" fill="none" stroke="#b6c291" opacity=".26"/>
+<ellipse cx="426" cy="130" rx="189" ry="238" transform="rotate(35 426 130)" fill="none" stroke="#b6c291" opacity=".26"/>
+<ellipse cx="426" cy="130" rx="200" ry="251" transform="rotate(35 426 130)" fill="none" stroke="#b6c291" opacity=".26"/>
+<ellipse cx="426" cy="130" rx="211" ry="264" transform="rotate(35 426 130)" fill="none" stroke="#b6c291" opacity=".26"/>
+<ellipse cx="426" cy="130" rx="222" ry="277" transform="rotate(35 426 130)" fill="none" stroke="#b6c291" opacity=".26"/>
+<ellipse cx="426" cy="130" rx="233" ry="290" transform="rotate(35 426 130)" fill="none" stroke="#b6c291" opacity=".26"/>
+<ellipse cx="426" cy="130" rx="244" ry="303" transform="rotate(35 426 130)" fill="none" stroke="#b6c291" opacity=".26"/>
+<ellipse cx="426" cy="130" rx="255" ry="316" transform="rotate(35 426 130)" fill="none" stroke="#b6c291" opacity=".26"/>
+<ellipse cx="426" cy="130" rx="266" ry="329" transform="rotate(35 426 130)" fill="none" stroke="#b6c291" opacity=".26"/>
+<ellipse cx="426" cy="130" rx="277" ry="342" transform="rotate(35 426 130)" fill="none" stroke="#b6c291" opacity=".26"/>
+<ellipse cx="426" cy="130" rx="288" ry="355" transform="rotate(35 426 130)" fill="none" stroke="#b6c291" opacity=".26"/>
+<rect x="85" y="59" width="231" height="183" rx="18" fill="#14221c"/>
+<text x="107" y="94" font-family="Arial,sans-serif" font-size="15" font-weight="600" fill="#bcd1b0">Field conditions</text>
+<text x="104" y="162" font-family="Arial,sans-serif" font-size="58" font-weight="600" fill="white">58°</text>
+<circle cx="258" cy="138" r="26" fill="#eed999"/>
+<circle cx="271" cy="128" r="24" fill="#14221c"/>
+<text x="107" y="209" font-family="Arial,sans-serif" font-size="15" font-weight="600" fill="#c6d7c9">NW  6 mph     ·     6:42 AM</text>
+<circle cx="426" cy="130" r="16" fill="#fa9547"/>
+<circle cx="426" cy="130" r="6" fill="white"/>
+<circle class="ping" cx="426" cy="130" r="11" stroke="#fa9547" fill="none" opacity="0" stroke-width="1.5"/>
+</svg>
