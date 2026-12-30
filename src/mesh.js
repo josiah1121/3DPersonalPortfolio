@@ -3,7 +3,8 @@ import { Line2 } from "three/examples/jsm/lines/Line2.js";
 import { LineGeometry } from "three/examples/jsm/lines/LineGeometry.js";
 import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 
-const FOLD = 0.16;
+const FOLD = 0.2;
+const STRETCH = 2.25;
 
 function bandPoint(u, v, radius, height, twist) {
   const bottomAngle = u;
@@ -14,8 +15,8 @@ function bandPoint(u, v, radius, height, twist) {
   const z1 = radius * Math.sin(topAngle);
 
   const rim = FOLD * Math.sin(u * 2.0 + twist * 0.35);
-  const y0 = -height * 0.5 + rim * 0.18;
-  const y1 = height * 0.5 + rim * 0.28 + FOLD * 1.15 * Math.cos(u + 0.15);
+  const y0 = -height * 0.5 + rim * 0.22;
+  const y1 = height * 0.5 + rim * 0.35 + FOLD * 1.7 * Math.cos(u + 0.15);
 
   return new THREE.Vector3(
     x0 + (x1 - x0) * v,
@@ -164,25 +165,25 @@ export function startMesh(canvas) {
   }
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 40);
-  camera.position.set(0.0, 0.0, 9.15);
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 20);
+  camera.position.set(0.0, 0.04, 5.7);
 
   const group = new THREE.Group();
   scene.add(group);
 
-  const radius = 1.12;
-  const height = radius * 1.22;
-  const lines = coarse ? 78 : 118;
-  const samples = coarse ? 56 : 84;
+  const radius = 1.08;
+  const height = radius * 1.05;
+  const lines = coarse ? 68 : 98;
+  const samples = coarse ? 48 : 70;
   const rimSamples = coarse ? 140 : 220;
   const wind = 0.28;
   const meshMaterial = createLineMaterial();
 
-  let twist = 1.68;
+  let twist = 1.72;
   const familyAGeometry = createHelixGeometry(lines, samples);
   const familyBGeometry = createHelixGeometry(lines, samples);
   writeHelixFamily(familyAGeometry, lines, samples, radius, height, twist, wind, 0.08);
-  writeHelixFamily(familyBGeometry, lines, samples, radius, height, -twist, -wind, 0.08);
+  writeHelixFamily(familyBGeometry, lines, samples, radius, height, twist, -wind, 0.08);
 
   const familyA = new THREE.LineSegments(familyAGeometry, meshMaterial);
   const familyB = new THREE.LineSegments(familyBGeometry, meshMaterial);
@@ -205,13 +206,13 @@ export function startMesh(canvas) {
   bottomRim.computeLineDistances();
 
   group.add(familyA, familyB, topRim, bottomRim);
-  group.scale.set(3.08, 1.2, 1.28);
+  group.scale.set(STRETCH, 1, 1);
 
   let frame = 0;
   let running = true;
-  let spin = 0.32;
-  let tilt = 1.04;
-  let targetTilt = 1.04;
+  let spin = 0.22;
+  let tilt = 1.05;
+  let targetTilt = 1.05;
 
   function applyTheme() {
     const dark = document.documentElement.getAttribute("data-theme") === "dark";
@@ -238,16 +239,12 @@ export function startMesh(canvas) {
     camera.aspect = width / heightPx;
     camera.updateProjectionMatrix();
     rimMaterial.resolution.set(width * dpr, heightPx * dpr);
-
-    const narrow = width < 860;
-    const fit = narrow ? Math.min(1, width / 760) : 1;
-    group.scale.set(3.08 * fit, 1.2 * fit, 1.28 * fit);
-    camera.position.z = narrow ? 8.2 : 9.15;
+    group.scale.set(STRETCH, 1, 1);
   }
 
   function rebuild(nextTwist) {
     writeHelixFamily(familyAGeometry, lines, samples, radius, height, nextTwist, wind, 0.08);
-    writeHelixFamily(familyBGeometry, lines, samples, radius, height, -nextTwist, -wind, 0.08);
+    writeHelixFamily(familyBGeometry, lines, samples, radius, height, nextTwist, -wind, 0.08);
     topRimGeometry.setPositions(rimPositions(1, rimSamples, radius, height, nextTwist));
     bottomRimGeometry.setPositions(rimPositions(0, rimSamples, radius, height, nextTwist));
     topRim.computeLineDistances();
@@ -257,7 +254,7 @@ export function startMesh(canvas) {
   function draw() {
     group.rotation.x = tilt;
     group.rotation.y = spin;
-    group.rotation.z = -0.12;
+    group.rotation.z = -0.18;
     renderer.render(scene, camera);
   }
 
@@ -265,10 +262,10 @@ export function startMesh(canvas) {
     if (!running) return;
     if (!reduceMotion) {
       const t = now * 0.001;
-      spin += 0.0022;
+      spin += 0.0026;
       tilt += (targetTilt - tilt) * 0.04;
-      const nextTwist = 1.68 + Math.sin(t * 0.24) * 0.1;
-      if (Math.abs(nextTwist - twist) > 0.012) {
+      const nextTwist = 1.72 + Math.sin(t * 0.26) * 0.12;
+      if (Math.abs(nextTwist - twist) > 0.01) {
         twist = nextTwist;
         rebuild(twist);
       }
@@ -281,7 +278,7 @@ export function startMesh(canvas) {
     if (reduceMotion) return;
     const rect = canvas.getBoundingClientRect();
     const ny = ((event.clientY - rect.top) / rect.height) * 2 - 1;
-    targetTilt = 1.04 + ny * 0.05;
+    targetTilt = 1.05 + ny * 0.07;
   }
 
   function onVisibility() {

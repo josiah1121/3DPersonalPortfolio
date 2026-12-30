@@ -244,29 +244,13 @@ a {
 }
 
 .hero-mesh {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.hero-copy {
+  display: block;
+  width: min(calc(100vw - 24px), 720px);
+  height: min(42vw, 320px);
   position: relative;
-  z-index: 2;
-  display: grid;
-  justify-items: center;
-  padding: 28px 12px 8px;
-}
-
-.hero-copy::before {
-  content: "";
-  position: absolute;
-  inset: -48px -72px -28px;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(ellipse at 50% 48%, var(--bg) 0%, color-mix(in srgb, var(--bg) 92%, transparent) 48%, transparent 76%);
+  z-index: 1;
+  margin-bottom: 8px;
+  background: transparent;
 }
 
 h1,
@@ -281,7 +265,7 @@ h3 {
 h1 {
   position: relative;
   z-index: 1;
-  margin-top: 0;
+  margin-top: 8px;
   font-size: clamp(2.4rem, 9vw, 4.4rem);
 }
 
@@ -533,6 +517,11 @@ h2 {
   .mobile-nav,
   .mobile-nav.is-open {
     display: none;
+  }
+
+  .hero-mesh {
+    width: 810px;
+    height: 360px;
   }
 
   .feature-card {
