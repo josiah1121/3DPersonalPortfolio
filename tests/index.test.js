@@ -56,7 +56,17 @@ describe('index.html', () => {
   it("keeps the flagship out of navigation and illustrates eight projects", () => {
     expect(document.querySelectorAll('a[href="#strikezone"]')).toHaveLength(0);
     expect(document.querySelectorAll(".project-card .art img")).toHaveLength(8);
+    expect(document.querySelector('.project-card img[src="/images/aura.webp"]')).not.toBeNull();
+    expect(document.querySelector('.project-card img[src="/images/hermes.webp"]')).not.toBeNull();
+    expect(document.querySelector('.project-card img[src="/images/desk.webp"]')).not.toBeNull();
+    expect(document.querySelector('.project-card img[src="/images/desk.webp"]').alt).toContain("marketing page");
+    expect(document.querySelector('.project-card img[src="/images/world.webp"]')).not.toBeNull();
+    expect(document.querySelector('.project-card img[src="/images/home.webp"]')).not.toBeNull();
+    expect(document.querySelector('.project-card img[src="/images/birdseye.webp"]')).not.toBeNull();
+    expect(document.querySelectorAll('.project-card video[muted][playsinline][loop]')).toHaveLength(6);
+    expect(pageText).toContain("birdseye");
     expect(pageText).not.toContain("kestrel");
+    expect(pageText).not.toContain("buckwatch");
   });
 
   it('does not mention removed ventures or ratings', () => {
