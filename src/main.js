@@ -1,5 +1,6 @@
 import { startSphere } from "./sphere.js";
 import { startMesh } from "./mesh.js";
+import { startProjectPreviews } from "./previews.js";
 
 const root = document.documentElement;
 const themeToggle = document.querySelector(".theme-toggle");
@@ -62,6 +63,7 @@ if (navToggle && mobileNav) {
 
 startSphere(document.querySelector(".brand-mark"));
 startMesh(document.querySelector("#mesh"));
+startProjectPreviews();
 
 const skills = document.querySelector(".skills-board");
 if (skills) {

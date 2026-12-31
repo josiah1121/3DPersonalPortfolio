@@ -21,8 +21,15 @@ describe('published site files', () => {
   });
 
   it('ships project tile art for every card', () => {
-    for (const name of ['notch.svg', 'aura.webp', 'hermes.webp', 'desk.webp', 'tests.svg', 'world.webp', 'home.webp', 'buck.svg']) {
+    for (const name of ['notch.svg', 'aura.webp', 'hermes.webp', 'desk.webp', 'tests.svg', 'world.svg', 'home.webp', 'kestrel.webp']) {
       expect(fs.existsSync(path.resolve(__dirname, '../public/images', name))).toBe(true);
+    }
+  });
+
+  it('ships muted hover preview clips for runnable projects', () => {
+    for (const name of ['aura', 'hermes', 'desk', 'home', 'kestrel']) {
+      expect(fs.existsSync(path.resolve(__dirname, '../public/videos', `${name}.mp4`))).toBe(true);
+      expect(fs.existsSync(path.resolve(__dirname, '../public/videos', `${name}.webm`))).toBe(true);
     }
   });
 });
