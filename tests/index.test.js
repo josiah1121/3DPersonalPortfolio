@@ -61,9 +61,10 @@ describe('index.html', () => {
     expect(document.querySelector('.project-card img[src="/images/desk.webp"]')).not.toBeNull();
     expect(document.querySelector('.project-card img[src="/images/world.svg"]')).not.toBeNull();
     expect(document.querySelector('.project-card img[src="/images/home.webp"]')).not.toBeNull();
-    expect(document.querySelector('.project-card img[src="/images/kestrel.webp"]')).not.toBeNull();
+    expect(document.querySelector('.project-card img[src="/images/birdseye.webp"]')).not.toBeNull();
     expect(document.querySelectorAll('.project-card video[muted][playsinline][loop]')).toHaveLength(5);
-    expect(pageText).toContain("kestrel rr-1");
+    expect(pageText).toContain("birdseye");
+    expect(pageText).not.toContain("kestrel");
     expect(pageText).not.toContain("buckwatch");
   });
 
