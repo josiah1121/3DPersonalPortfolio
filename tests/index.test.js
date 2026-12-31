@@ -56,6 +56,11 @@ describe('index.html', () => {
   it("keeps the flagship out of navigation and illustrates eight projects", () => {
     expect(document.querySelectorAll('a[href="#strikezone"]')).toHaveLength(0);
     expect(document.querySelectorAll(".project-card .art img")).toHaveLength(8);
+    expect(document.querySelector('.project-card img[src="/images/aura.webp"]')).not.toBeNull();
+    expect(document.querySelector('.project-card img[src="/images/hermes.webp"]')).not.toBeNull();
+    expect(document.querySelector('.project-card img[src="/images/desk.webp"]')).not.toBeNull();
+    expect(document.querySelector('.project-card img[src="/images/world.webp"]')).not.toBeNull();
+    expect(document.querySelector('.project-card img[src="/images/home.webp"]')).not.toBeNull();
     expect(pageText).not.toContain("kestrel");
   });
 

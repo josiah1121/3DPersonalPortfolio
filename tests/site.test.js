@@ -19,4 +19,10 @@ describe('published site files', () => {
     expect(fs.existsSync(path.resolve(__dirname, '../public/images/strikezone-og.png'))).toBe(true);
     expect(fs.existsSync(path.resolve(__dirname, '../public/images/strikezone-icon.png'))).toBe(true);
   });
+
+  it('ships project tile art for every card', () => {
+    for (const name of ['notch.svg', 'aura.webp', 'hermes.webp', 'desk.webp', 'tests.svg', 'world.webp', 'home.webp', 'buck.svg']) {
+      expect(fs.existsSync(path.resolve(__dirname, '../public/images', name))).toBe(true);
+    }
+  });
 });
