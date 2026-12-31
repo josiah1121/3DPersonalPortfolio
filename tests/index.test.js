@@ -59,6 +59,7 @@ describe('index.html', () => {
     expect(document.querySelector('.project-card img[src="/images/aura.webp"]')).not.toBeNull();
     expect(document.querySelector('.project-card img[src="/images/hermes.webp"]')).not.toBeNull();
     expect(document.querySelector('.project-card img[src="/images/desk.webp"]')).not.toBeNull();
+    expect(document.querySelector('.project-card img[src="/images/desk.webp"]').alt).toContain("marketing page");
     expect(document.querySelector('.project-card img[src="/images/world.webp"]')).not.toBeNull();
     expect(document.querySelector('.project-card img[src="/images/home.webp"]')).not.toBeNull();
     expect(document.querySelector('.project-card img[src="/images/birdseye.webp"]')).not.toBeNull();
