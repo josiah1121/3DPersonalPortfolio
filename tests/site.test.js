@@ -21,7 +21,7 @@ describe('published site files', () => {
   });
 
   it('ships project tile art for every card', () => {
-    for (const name of ['notch.svg', 'aura.webp', 'hermes.webp', 'desk.webp', 'tests.svg', 'world.svg', 'home.webp', 'birdseye.webp']) {
+    for (const name of ['notch.svg', 'aura.webp', 'hermes.webp', 'desk.webp', 'tests.svg', 'world.webp', 'home.webp', 'birdseye.webp']) {
       expect(fs.existsSync(path.resolve(__dirname, '../public/images', name))).toBe(true);
     }
   });
